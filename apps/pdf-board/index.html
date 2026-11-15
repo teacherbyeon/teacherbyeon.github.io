@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>PDF 판서</title>
+<link rel="stylesheet" href="./board.css?v=7">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 8z"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4a2.1 2.1 0 0 1 3 3L8 18zM14 6l4 4"/></symbol>
+ <symbol id="i-erase" viewBox="0 0 24 24"><path d="m3.5 13.5 8-9a2 2 0 0 1 2.8-.2l6.2 5.5a2 2 0 0 1 .2 2.8L14 20H9l-5.3-3.7a2 2 0 0 1-.2-2.8ZM7 10l9 8m-2 2h7"/></symbol>
+ <symbol id="i-lasso" viewBox="0 0 24 24"><path stroke-dasharray="2.5 3" d="M6 16C-1 10 6 3 13 4c5 .5 9 4 8 8-1 4-6 5.5-10 5.5"/><path d="M8 20c-4 0-4-5 0-5s4 5 0 5Z"/></symbol>
+ <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-2"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></symbol>
+</svg>
+<header class="toolbar">
+ <div class="document-bar">
+ <div class="brand"><span class="brand-mark"><svg><use href="#i-doc"/></svg></span><strong>PDF 판서</strong></div>
+ <div class="filename"><span id="filename">빈 판서판</span></div>
+ <button id="open" class="open"><svg><use href="#i-open"/></svg><span>PDF 열기</span></button>
+ <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+ </div>
+ <div class="tool-bar">
+ <div class="tools" role="group" aria-label="판서 도구">
+  <button class="tool" data-tool="pen" aria-pressed="true"><svg><use href="#i-pen"/></svg>펜</button>
+  <button class="tool" data-tool="erase" aria-pressed="false"><svg><use href="#i-erase"/></svg>지우개</button>
+  <button class="tool" data-tool="lasso" aria-pressed="false"><svg><use href="#i-lasso"/></svg>올가미</button>
+  <button class="tool" data-tool="circle" aria-pressed="false"><svg><use href="#i-circle"/></svg>원</button>
+  <button id="undo" class="tool" title="실행 취소 (Ctrl+Z)" aria-label="실행 취소" disabled><svg><use href="#i-undo"/></svg></button>
+ </div>
+ <div class="ink-settings" role="group" aria-label="펜 색상과 두께">
+  <div class="colors">
+   <button class="swatch" data-color="#17241f" style="--ink:#17241f" aria-label="검정" aria-pressed="true"></button>
+   <button class="swatch" data-color="#2462d9" style="--ink:#2462d9" aria-label="파랑" aria-pressed="false"></button>
+   <button class="swatch" data-color="#d83949" style="--ink:#d83949" aria-label="빨강" aria-pressed="false"></button>
+   <button class="swatch" data-color="#008565" style="--ink:#008565" aria-label="초록" aria-pressed="false"></button>
+   <label class="custom" title="다른 색상"><span aria-hidden="true">+</span><input id="custom-color" type="color" value="#8e47d6" aria-label="다른 색상"></label>
+  </div>
+  <label class="width"><span>두께</span><input id="width" type="range" min="1" max="12" value="3" aria-label="펜 두께"><output id="width-value" for="width">3</output></label>
+ </div>
+ </div>
+</header>
+<main id="workspace" class="workspace">
+ <div class="stage">
+  <div id="sheet" class="sheet">
+   <canvas id="pdf" aria-hidden="true"></canvas>
+   <canvas id="ink" aria-label="필기 영역"></canvas>
+  </div>
+ </div>
+</main>
+<footer class="statusbar">
+ <div class="status-message">
+  <button id="reflect" type="button" aria-pressed="false" hidden>선대칭</button>
+  <div id="hint" class="hint" role="status" aria-live="polite">선을 그은 뒤 펜을 떼지 않고 잠시 멈추면 직선이 됩니다.</div>
+ </div>
+ <div class="view-controls">
+ <div class="zoom" role="group" aria-label="화면 확대 및 축소">
+  <button id="zoom-out" aria-label="축소" title="축소">−</button>
+  <button id="zoom-reset" aria-label="기본 배율로 돌아가기" title="기본 배율로 돌아가기">100%</button>
+  <button id="zoom-in" aria-label="확대" title="확대">+</button>
+ </div>
+ <nav class="pages" aria-label="PDF 페이지">
+  <button id="prev" aria-label="이전 페이지" disabled><svg><use href="#i-left"/></svg></button>
+  <span id="page">1 / 1</span>
+  <button id="next" aria-label="다음 페이지" disabled><svg><use href="#i-right"/></svg></button>
+ </nav>
+ </div>
+</footer>
+<script type="module" src="./board.mjs?v=9"></script>
+</body>
+</html>
