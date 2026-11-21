@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBBtecacher MathDraw v0.9h3c-r19</title>
+  <title>BBBtecacher MathDraw v0.9h3c-r23</title>
   <style>
 :root {
   font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
@@ -245,6 +245,7 @@ button:disabled{opacity:.45;cursor:default}
 #multiPointQuick{width:100%;min-height:36px;margin-top:6px}
 @media(max-width:620px){.workspace-shortcut{padding:0 7px;font-size:11px}}
 
+.export-row.single { grid-template-columns: minmax(0, 1fr); }
 </style>
 </head>
 <body>
@@ -252,7 +253,7 @@ button:disabled{opacity:.45;cursor:default}
     <header class="topbar">
       <div class="brand-wrap">
         <div class="brand">BBBtecacher MathDraw</div>
-        <div class="version">v0.9h3c-r19 · 작업별 속성창</div>
+        <div class="version">v0.9h3c-r23 · 작업별 속성창</div>
       </div>
       <div class="toolbar" id="toolbar">
         <button class="tool-btn active" data-tool="select" title="선택/이동 (V)">↖ <span>선택</span></button>
@@ -351,29 +352,27 @@ button:disabled{opacity:.45;cursor:default}
           </div>
           <div class="export-actions">
             <span class="export-label">그림 내보내기</span>
-            <div class="export-row">
+            <div class="export-row single">
               <select id="exportScopeSelect" title="내보낼 범위">
                 <option value="auto">선택 영역 우선</option>
                 <option value="all">전체 그림</option>
-              </select>
-              <select id="exportBackgroundSelect" title="배경">
-                <option value="transparent">투명 배경</option>
-                <option value="white">흰색 배경</option>
               </select>
             </div>
             <div class="export-row">
               <select id="exportScaleSelect" title="PNG 해상도">
                 <option value="1">PNG 1×</option>
-                <option value="2" selected>PNG 2×</option>
+                <option value="2">PNG 2×</option>
                 <option value="3">PNG 3×</option>
+                <option value="4" selected>PNG 4×</option>
+                <option value="6">PNG 6×</option>
               </select>
-              <button id="copyImageBtn" class="ghost-btn" type="button" title="그림을 이미지로 복사해 한글·PPT에 붙여넣기">그림 복사</button>
+              <button id="copyImageBtn" class="ghost-btn" type="button" aria-keyshortcuts="Control+Alt+C" title="그림을 고해상도 PNG로 복사해 한글·PPT에 붙여넣기 (Ctrl+Alt+C)">고해상도 복사 <small>Ctrl+Alt+C</small></button>
             </div>
             <div class="export-row two">
               <button id="savePngBtn" class="ghost-btn" type="button">PNG 저장</button>
               <button id="saveSvgBtn" class="ghost-btn" type="button">SVG 저장</button>
             </div>
-            <p class="prop-help" style="margin-bottom:0">선택한 대상이 있으면 선택 영역만, 없으면 전체 그림을 내보냅니다. ‘전체 그림’을 고르면 선택과 관계없이 전체를 사용합니다.</p>
+            <p class="prop-help" style="margin-bottom:0">선택한 대상이 있으면 선택 영역만, 없으면 전체 그림을 내보냅니다. 한글에 넣을 때는 ‘고해상도 복사’를 누른 뒤 Ctrl+V를 사용하세요. 파일로 넣으려면 ‘PNG 저장’을 선택하세요.</p>
           </div>
           <div class="export-actions">
             <span class="export-label">빠른 생성</span>
@@ -473,6 +472,14 @@ button:disabled{opacity:.45;cursor:default}
           <button id="resetLabelPosBtn" class="ghost-btn hidden" type="button">이름 위치 초기화</button>
         </div>
         <div id="segmentProperties" class="prop-group hidden">
+          <div id="segmentLengthControls" class="prop-group hidden">
+            <label for="segmentLengthMode">선분 길이 표시</label><select id="segmentLengthMode"><option value="none">표시 안 함</option><option value="manual">직접 입력</option><option value="auto">길이 자동 측정</option></select>
+            <label for="segmentLengthText">길이 문자</label><input id="segmentLengthText" type="text" maxlength="32" placeholder="예: 5 cm, a" autocomplete="off" />
+            <label for="segmentLengthUnits">자동 측정 단위</label><select id="segmentLengthUnits"><option value="auto">좌표 단위 우선 · 그 외 px</option><option value="pixels">작업 화면 px</option></select>
+            <label for="segmentLengthFont">길이 글자 크기</label><input id="segmentLengthFont" type="range" min="10" max="48" step="1" value="20" />
+            <label for="segmentLengthOffset">선에서 떨어진 거리</label><input id="segmentLengthOffset" type="range" min="-60" max="60" step="1" value="18" />
+            <p style="font-size:11px;color:#64748b;line-height:1.6">같은 좌표평면에 좌표로 만든 두 점은 좌표 단위로 측정합니다. 그 외에는 작업 화면 px이며 실제 cm와 다릅니다. 자동 측정값은 소수 둘째 자리까지 표시합니다.</p>
+          </div>
           <label>색상</label>
           <input id="segmentColorInput" class="color-input" type="color" />
           <label>선 굵기</label>
@@ -1148,7 +1155,7 @@ button:disabled{opacity:.45;cursor:default}
           <div>빈 곳 드래그: 여러 대상 선택 · Shift+클릭: 선택 추가/해제</div>
           <div>축/좌표평면 눈금 근처: 점·선·원호 끝점 자동 스냅</div>
           <div>Ctrl+그리기: 선분/반직선/화살표 수평·수직 스냅</div>
-          <div>Esc 선택 · Delete 삭제 · Ctrl+Z 실행취소 · Ctrl+C/V 내부 복사/붙여넣기 · Ctrl+D 복제 · B 곡선 · 그림 복사는 속성창에서</div>
+          <div>Esc 선택 · Delete 삭제 · Ctrl+Z 실행취소 · Ctrl+C/V 내부 복사/붙여넣기 · Ctrl+Alt+C 고해상도 복사 · Ctrl+D 복제 · B 곡선 · 그림 복사는 속성창에서</div>
           <div>Ctrl+G 그룹 · Ctrl+Shift+G 그룹 해제 · Alt+클릭 그룹 안 개별 선택</div>
         </div>
 
@@ -1178,7 +1185,6 @@ const ungroupSelectionBtn = document.querySelector('#ungroupSelectionBtn');
 const sendBackwardBtn = document.querySelector('#sendBackwardBtn');
 const bringForwardBtn = document.querySelector('#bringForwardBtn');
 const exportScopeSelect = document.querySelector('#exportScopeSelect');
-const exportBackgroundSelect = document.querySelector('#exportBackgroundSelect');
 const exportScaleSelect = document.querySelector('#exportScaleSelect');
 const copyImageBtn = document.querySelector('#copyImageBtn');
 const savePngBtn = document.querySelector('#savePngBtn');
@@ -3743,7 +3749,7 @@ const PROJECT_MAX_BYTES = 20 * 1024 * 1024;
 let projectFilename = '';
 function serializeProject() {
     return JSON.stringify({ format:PROJECT_FORMAT, schemaVersion:PROJECT_SCHEMA_VERSION,
-        appVersion:'v0.9h3c-r19', savedAt:new Date().toISOString(), state:snapshot() }, null, 2);
+        appVersion:'v0.9h3c-r23', savedAt:new Date().toISOString(), state:snapshot() }, null, 2);
 }
 function parseProject(text) {
     const fail = message => { throw new Error(message); };
@@ -3956,9 +3962,7 @@ function buildExportSvgText() {
         if (!b || !groups.length) return null;
         const x = b.x - EXPORT_PADDING, y = b.y - EXPORT_PADDING;
         const width = Math.max(1, b.width + EXPORT_PADDING*2), height = Math.max(1, b.height + EXPORT_PADDING*2);
-        const background = exportBackgroundSelect?.value === 'white'
-            ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#ffffff"/>`
-            : '';
+        const background = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#ffffff"/>`;
         const defsInner = svg.querySelector('defs')?.innerHTML ?? '';
         const defsBlock = defsInner ? `<defs>${defsInner}</defs>` : '';
         const body = groups.map(g => g.outerHTML).join('');
@@ -3982,9 +3986,9 @@ function downloadBlob(blob, filename) {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 function svgPackageToPngBlob(pkg) {
-    const requestedScale = Math.max(1, Math.min(3, Number(exportScaleSelect?.value ?? 2)));
+    const requestedScale = Math.max(1, Math.min(6, Number(exportScaleSelect?.value) || 4));
     const maxDim = Math.max(pkg.width, pkg.height);
-    const scale = Math.min(requestedScale, maxDim > 0 ? 8192 / maxDim : requestedScale);
+    const scale = Math.min(requestedScale, 8192 / maxDim, Math.sqrt(24_000_000 / (pkg.width * pkg.height)));
     return new Promise((resolve,reject) => {
         const img = new Image();
         const svgBlob = new Blob([pkg.svgText], {type:'image/svg+xml;charset=utf-8'});
@@ -4007,40 +4011,20 @@ function svgPackageToPngBlob(pkg) {
         img.src = url;
     });
 }
-function copySvgHtmlFallback(svgText) {
-    try {
-        const holder = document.createElement('div');
-        holder.contentEditable = 'true';
-        holder.style.position='fixed'; holder.style.left='-10000px'; holder.style.top='0';
-        const img = document.createElement('img');
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
-        holder.appendChild(img); document.body.appendChild(holder);
-        const range = document.createRange(); range.selectNodeContents(holder);
-        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-        const ok = document.execCommand('copy');
-        sel.removeAllRanges(); holder.remove();
-        return ok;
-    } catch { return false; }
-}
 async function copyDrawingImage() {
     const pkg = buildExportSvgText();
     if (!pkg) { showToast('내보낼 그림이 없습니다.'); return; }
-    const htmlFallbackOk = copySvgHtmlFallback(pkg.svgText);
     if (navigator.clipboard?.write && window.ClipboardItem) {
         try {
+            // Start the clipboard write in the click handler while PNG rendering runs.
             const pngPromise = svgPackageToPngBlob(pkg);
+            void pngPromise.catch(() => {});
             await navigator.clipboard.write([new ClipboardItem({'image/png': pngPromise})]);
-            showToast('그림을 복사했습니다. 한글이나 PPT에서 Ctrl+V 하세요.');
+            showToast('고해상도 그림을 복사했습니다. 한글에서 Ctrl+V를 누르세요.');
             return;
-        } catch (err) {
-            if (htmlFallbackOk) {
-                showToast('그림을 복사했습니다. 한글이나 PPT에서 Ctrl+V 해보세요.');
-                return;
-            }
-        }
+        } catch {}
     }
-    if (htmlFallbackOk) showToast('그림을 복사했습니다. 한글이나 PPT에서 Ctrl+V 해보세요.');
-    else showToast('브라우저가 이미지 복사를 막았습니다. PNG 저장을 사용하세요.');
+    showToast('이미지 복사가 제한되었습니다. 파일 메뉴에서 PNG 저장을 사용하세요.');
 }
 async function saveDrawingPng() {
     const pkg = buildExportSvgText();
@@ -7187,6 +7171,15 @@ document.querySelector('#clearLineGapsBtn').addEventListener('click', () => {
     pushHistory(); delete o.hiddenIntervals; pendingLineGap=null; statusChip.textContent='준비'; render(); updateProperties();
 });
 
+function segmentLengthLabel(s,a=getPoint(s.a),b=getPoint(s.b)){
+    if(s.lengthMode==='manual')return s.lengthText??'';
+    if(s.lengthMode!=='auto'||!a||!b||a.constructionInvalid||b.constructionInvalid)return '';
+    let length=Math.hypot(b.x-a.x,b.y-a.y),unit=' px';
+    if(s.lengthUnits!=='pixels'&&a.construction==='coordinatePoint'&&b.construction==='coordinatePoint'&&a.sourcePlaneId===b.sourcePlaneId&&getObject(a.sourcePlaneId)?.kind==='coordinatePlane'){
+        length=Math.hypot(b.coordinateX-a.coordinateX,b.coordinateY-a.coordinateY);unit='';
+    }
+    return Number.isFinite(length)?String(Math.round((length+1e-10)*100)/100)+unit:'';
+}
 function renderSegment(s) {
     const a = getPoint(s.a), b = getPoint(s.b);
     if (!a || !b)
@@ -7197,6 +7190,12 @@ function renderSegment(s) {
         g.classList.add('selected');
     g.appendChild(el('line', setDashAttr({ x1: String(a.x), y1: String(a.y), x2: String(b.x), y2: String(b.y), class: 'math-segment', stroke: drawColor(s), 'stroke-width': String(s.width) }, s.lineStyle)));
     renderSegmentMarks(s, a, b, g);
+    const lengthLabel=segmentLengthLabel(s,a,b);
+    if(lengthLabel){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),offset=s.lengthOffset??18;
+        // Keep text above the segment regardless of endpoint order.
+        const direction=dx<0?-1:1,nx=len?-dy/len*direction:0,ny=len?dx/len*direction:1;
+        const label=el('text',{x:String((a.x+b.x)/2-nx*offset),y:String((a.y+b.y)/2-ny*offset),'text-anchor':'middle','dominant-baseline':'middle',fill:drawColor(s),'font-size':String(s.lengthFont??20),style:'font-family:Times New Roman,serif;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round','data-length-for':s.id});label.textContent=lengthLabel;g.appendChild(label);
+    }
     g.appendChild(el('line', { x1: String(a.x), y1: String(a.y), x2: String(b.x), y2: String(b.y), stroke: 'transparent', 'stroke-width': '16' }));
     applyLineGapMask(g, s);
     applyHiddenObjectStyle(g, s);
@@ -8524,6 +8523,14 @@ function updateProperties() {
     }
     else if (['segment','line','ray','arrow','hline','vline'].includes(o.kind)) {
         segmentProperties.classList.remove('hidden');
+        document.getElementById('segmentLengthControls').classList.toggle('hidden',o.kind!=='segment');
+        document.getElementById('segmentLengthMode').value=o.lengthMode??'none';
+        document.getElementById('segmentLengthText').value=o.lengthText??'';
+        document.getElementById('segmentLengthText').disabled=o.lengthMode!=='manual';
+        document.getElementById('segmentLengthUnits').value=o.lengthUnits??'auto';
+        document.getElementById('segmentLengthUnits').disabled=o.lengthMode!=='auto';
+        document.getElementById('segmentLengthFont').value=String(o.lengthFont??20);
+        document.getElementById('segmentLengthOffset').value=String(o.lengthOffset??18);
         midpointActions.classList.toggle('hidden', o.kind !== 'segment');
         regularPolygonActions.classList.toggle('hidden', o.kind !== 'segment');
         segmentColorInput.value = objectColor(o);
@@ -10797,6 +10804,13 @@ document.querySelector('#redoBtn').addEventListener('click', redo);
 document.querySelector('#deleteBtn').addEventListener('click', deleteSelected);
 document.querySelector('#clearBtn').addEventListener('click', clearAll);
 window.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.altKey && !e.metaKey && !e.shiftKey && e.code === 'KeyC') {
+        if (e.isComposing || e.getModifierState('AltGraph') ||
+            e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+        e.preventDefault();
+        if (!e.repeat && !copyImageBtn.disabled) void copyDrawingImage();
+        return;
+    }
     if(pendingSymmetry&&e.key==='Escape'){e.preventDefault();pendingSymmetry=null;statusChip.textContent='준비';render();return;}
     if(pickingRotationCenter && e.key==='Escape'){e.preventDefault();pickingRotationCenter=false;statusChip.textContent='준비';render();updateProperties();return;}
 
@@ -11314,6 +11328,10 @@ refreshTraceUX();
 function syncToolAccessibility(){document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))));}
 new MutationObserver(syncToolAccessibility).observe(document.getElementById('toolbar'),{subtree:true,attributes:true,attributeFilter:['class']});syncToolAccessibility();
 
+
+for(const [id,field] of [['segmentLengthMode','lengthMode'],['segmentLengthText','lengthText'],['segmentLengthUnits','lengthUnits']])document.getElementById(id).addEventListener('change',e=>mutateSelected(o=>{if(o.kind==='segment')o[field]=e.target.value;}));
+for(const [id,field] of [['segmentLengthFont','lengthFont'],['segmentLengthOffset','lengthOffset']]){const input=document.getElementById(id);let editing=false;input.addEventListener('input',()=>{const o=selectedIds.size===1?getObject([...selectedIds][0]):null;if(o?.kind!=='segment')return;if(!editing){pushHistory();editing=true;}o[field]=Number(input.value);render();});input.addEventListener('change',()=>editing=false);input.addEventListener('blur',()=>editing=false);}
+document.getElementById('segmentLengthText').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
 </script>
 </body>
 </html>
